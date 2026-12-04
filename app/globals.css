@@ -156,3 +156,167 @@
 .animate-reveal-pop {
   animation: reveal-pop 0.4s ease-out;
 }
+/* ───────────────────────── Vinyl backdrop ─────────────────────────
+ * Paced to the background track (~110 BPM): 1 bar = 4 beats ≈ 2.1818s.
+ * One record's full journey = 45 bars; records are staggered 9 bars apart,
+ * so a new record lands on the platter every 9 bars.
+ *   0–18 bars    drift in from the right
+ *   18–18.5      flip onto the platter
+ *   18.5–26.5    spin (8 rotations, one per bar)
+ *   26.5–27      flip off
+ *   27–45        drift out to the left
+ */
+.vinyl-backdrop {
+  --bar: 2.1818s;
+  --journey: calc(var(--bar) * 45);
+  --stagger: calc(var(--bar) * 9);
+  --tt-w: clamp(150px, 30vw, 320px);
+  --rec: calc(var(--tt-w) * 0.69);
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.11;
+}
+
+.vinyl-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+}
+
+.vinyl-turntable {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--tt-w);
+  aspect-ratio: 160 / 130;
+  margin-left: calc(var(--tt-w) / -2);
+  margin-top: calc(var(--tt-w) * -130 / 320);
+}
+
+/* lighter than the records so it doesn't block the text above it */
+.vinyl-turntable > svg {
+  opacity: 0.55;
+}
+
+.vinyl-tonearm {
+  position: absolute;
+  z-index: 2;
+  /* pivot near the top-right corner of the plinth */
+  left: calc(var(--tt-w) * 0.86);
+  top: calc(var(--tt-w) * 0.1);
+  width: calc(var(--tt-w) * 0.035);
+  height: calc(var(--tt-w) * 0.46);
+  margin-left: calc(var(--tt-w) * -0.0175);
+  border-radius: 999px;
+  background: #8a6f58;
+  transform-origin: 50% 0;
+  transform: rotate(6deg);
+  animation: vinyl-tonearm var(--stagger) linear infinite;
+}
+
+.vinyl-record {
+  position: absolute;
+  z-index: 1;
+  width: var(--rec);
+  height: var(--rec);
+  /* centred on the platter (platter sits 7.5% left of the plinth's centre) */
+  left: calc(50% - var(--tt-w) * 0.075 - var(--rec) / 2);
+  top: calc(50% - var(--rec) / 2);
+  transform-style: preserve-3d;
+  animation: vinyl-travel var(--journey) linear infinite;
+  animation-delay: calc(var(--stagger) * var(--i) * -1);
+  will-change: transform;
+}
+
+.vinyl-record-spin {
+  width: 100%;
+  height: 100%;
+  animation: vinyl-spin var(--journey) linear infinite;
+  animation-delay: calc(var(--stagger) * var(--i) * -1);
+}
+
+@keyframes vinyl-travel {
+  0% {
+    transform: translate(70vw, -3vh) rotateY(0deg);
+  }
+  40% {
+    transform: translate(calc(var(--tt-w) * 1), 0) rotateY(0deg);
+    animation-timing-function: ease-out;
+  }
+  40.556% {
+    transform: translate(calc(var(--tt-w) * 0.5), calc(var(--tt-w) * -0.35))
+      rotateY(90deg) scale(1.08);
+    animation-timing-function: ease-in;
+  }
+  41.111%,
+  58.889% {
+    transform: translate(0, 0) rotateY(180deg);
+    animation-timing-function: ease-out;
+  }
+  59.444% {
+    transform: translate(calc(var(--tt-w) * -0.5), calc(var(--tt-w) * -0.35))
+      rotateY(270deg) scale(1.08);
+    animation-timing-function: ease-in;
+  }
+  60% {
+    transform: translate(calc(var(--tt-w) * -1), 0) rotateY(360deg);
+    animation-timing-function: linear;
+  }
+  100% {
+    transform: translate(-70vw, -3vh) rotateY(360deg);
+  }
+}
+
+@keyframes vinyl-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  40% {
+    transform: rotate(90deg);
+  }
+  41.111% {
+    transform: rotate(100deg);
+  }
+  /* 8 full rotations on the platter, one per bar */
+  58.889% {
+    transform: rotate(2980deg);
+  }
+  60% {
+    transform: rotate(2990deg);
+  }
+  100% {
+    transform: rotate(3080deg);
+  }
+}
+
+/* One cycle = 9 bars: arm swings in after the record lands, out before it leaves. */
+@keyframes vinyl-tonearm {
+  0%,
+  5.6% {
+    transform: rotate(6deg);
+    animation-timing-function: ease-in-out;
+  }
+  11.1%,
+  88.9% {
+    transform: rotate(26deg);
+    animation-timing-function: ease-in-out;
+  }
+  94.4%,
+  100% {
+    transform: rotate(6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vinyl-record,
+  .vinyl-record-spin,
+  .vinyl-tonearm {
+    animation: none;
+  }
+  .vinyl-record:not(:nth-child(2)) {
+    display: none;
+  }
+}

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Baloo_2, Mulish, Geist_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "@/components/ui/sonner";
+import { VinylBackdrop } from "@/components/background/vinyl-backdrop";
+import { BackgroundMusic } from "@/components/background/background-music";
 import "./globals.css";
 
 const balooTwo = Baloo_2({
@@ -34,7 +36,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         className={`${balooTwo.variable} ${mulish.variable} ${geistMono.variable} h-full antialiased`}
       >
         <body className="min-h-full flex flex-col">
+          <VinylBackdrop />
           {children}
+          <BackgroundMusic />
           <Toaster />
         </body>
       </html>
