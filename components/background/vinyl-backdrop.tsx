@@ -4,12 +4,12 @@
  * to the left. Pure CSS (see the "Vinyl backdrop" section of globals.css), so
  * it costs nothing on the main thread and renders on the server.
  *
- * Records sit in evenly spaced slots and the whole row steps one slot left
- * every 9 bars of the ~110 BPM background track; the platter record spins
- * once per bar in between.
+ * Evenly spaced records drift slowly left one slot every 9 bars of the
+ * ~110 BPM background track; the platter record spins once per bar, then
+ * flips off just before the next one flips on.
  */
 
-// One per slot, +3..-3 (see the "Vinyl backdrop" section of globals.css).
+// Seven records keep the row evenly filled from +4 to −4 pitches (see the "Vinyl backdrop" section of globals.css).
 const RECORD_COUNT = 7;
 
 function Record() {

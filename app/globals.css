@@ -157,14 +157,16 @@
   animation: reveal-pop 0.4s ease-out;
 }
 /* ───────────────────────── Vinyl backdrop ─────────────────────────
- * Records sit in evenly spaced slots (one "pitch" apart, centre to centre):
- * slot 0 is the platter, slots +1..+3 queue on the right, -1..-3 drift away
- * on the left (±3 are off-screen). Each cycle is 9 bars of the ~110 BPM
- * background track (1 bar = 4 beats ≈ 2.1818s):
- *   bar 0–1   the whole row slides one slot left — the platter record flips
- *             off as the next one flips on
- *   bar 1–9   everything holds; the platter record spins 8 times (once per bar)
- * Seven records cover slots +3..-3, so the row is always evenly filled.
+ * Records ride a slow, constant drift to the left, evenly spaced one "pitch"
+ * apart (centre to centre). Each cycle is 9 bars of the ~110 BPM background
+ * track (1 bar = 4 beats ≈ 2.1818s), the time it takes the row to drift one
+ * pitch:
+ *   bar 0–0.5    the next record flips on from the right (+1 → platter)
+ *   bar 0.5–8.5  it spins 8 times (once per bar); both sides keep drifting,
+ *                which opens an empty slot just left of the turntable
+ *   bar 8.5–9    it flips off into that slot (platter → −1)
+ * so the flip off always comes just before the next flip on.
+ * Seven records cover the row from +4 to −4 pitches (both ends off-screen).
  */
 .vinyl-backdrop {
   --bar: 2.1818s;
@@ -241,61 +243,43 @@
   animation-delay: calc(var(--cycle) * var(--i) * -1);
 }
 
-/* 7 cycles of 14.2857%; each slide lasts 1 bar = 1.5873%. */
+/* One journey = 63 bars: drift in from +4 pitches to +1 (bars 0–27), flip on
+ * (27–27.5), spin (27.5–35.5), flip off to −1 (35.5–36), drift out to −4. */
 @keyframes vinyl-travel {
   0% {
-    transform: translateX(calc(var(--pitch) * 4));
-    animation-timing-function: ease-in-out;
+    transform: translateX(calc(var(--pitch) * 4)) rotateY(0deg);
   }
-  1.5873%,
-  14.2857% {
-    transform: translateX(calc(var(--pitch) * 3));
-    animation-timing-function: ease-in-out;
-  }
-  15.873%,
-  28.5714% {
-    transform: translateX(calc(var(--pitch) * 2));
-    animation-timing-function: ease-in-out;
-  }
-  30.1587%,
   42.8571% {
     transform: translateX(var(--pitch)) rotateY(0deg);
     animation-timing-function: ease-out;
   }
   /* flip on */
-  43.6508% {
+  43.254% {
     transform: translate(calc(var(--pitch) * 0.5), var(--hop)) rotateY(90deg)
       scale(1.08);
     animation-timing-function: ease-in;
   }
-  44.4444%,
-  57.1429% {
+  43.6508%,
+  56.3492% {
     transform: translate(0, 0) rotateY(180deg);
     animation-timing-function: ease-out;
   }
   /* flip off */
-  57.9365% {
+  56.746% {
     transform: translate(calc(var(--pitch) * -0.5), var(--hop)) rotateY(270deg)
       scale(1.08);
     animation-timing-function: ease-in;
   }
-  58.7302%,
-  71.4286% {
+  57.1429% {
     transform: translateX(calc(var(--pitch) * -1)) rotateY(360deg);
-    animation-timing-function: ease-in-out;
+    animation-timing-function: linear;
   }
-  73.0159%,
-  85.7143% {
-    transform: translateX(calc(var(--pitch) * -2)) rotateY(360deg);
-    animation-timing-function: ease-in-out;
-  }
-  87.3016%,
   100% {
-    transform: translateX(calc(var(--pitch) * -3)) rotateY(360deg);
+    transform: translateX(calc(var(--pitch) * -4)) rotateY(360deg);
   }
 }
 
-/* Slow drift while queued; 8 full rotations (one per bar) on the platter. */
+/* Slow turn while drifting; 8 full rotations (one per bar) on the platter. */
 @keyframes vinyl-spin {
   0% {
     transform: rotate(0deg);
@@ -303,13 +287,13 @@
   42.8571% {
     transform: rotate(120deg);
   }
-  44.4444% {
+  43.6508% {
     transform: rotate(140deg);
   }
-  57.1429% {
+  56.3492% {
     transform: rotate(3020deg);
   }
-  58.7302% {
+  57.1429% {
     transform: rotate(3040deg);
   }
   100% {
@@ -317,19 +301,19 @@
   }
 }
 
-/* One cycle = 9 bars: arm lowers after the record lands, lifts before the swap. */
+/* One cycle = 9 bars: arm lowers just after the flip on, lifts before the flip off. */
 @keyframes vinyl-tonearm {
   0%,
-  11.1% {
+  5.56% {
     transform: rotate(4deg);
     animation-timing-function: ease-in-out;
   }
-  19.4%,
+  11.1%,
   88.9% {
     transform: rotate(24deg);
     animation-timing-function: ease-in-out;
   }
-  97.2%,
+  94.4%,
   100% {
     transform: rotate(4deg);
   }
