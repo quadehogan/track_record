@@ -44,8 +44,8 @@ export default function Home() {
       <div className="flex flex-col items-center gap-3 text-center">
         <h1 className="text-4xl font-semibold tracking-tight">Track Record</h1>
         <p className="max-w-md text-muted-foreground">
-          An async, group music-guessing game. Submit a song anonymously, then
-          guess who submitted what.
+          A group music-guessing game. Submit a song anonymously, then guess
+          who submitted what.
         </p>
       </div>
 

@@ -14,8 +14,8 @@ export default function PrivacyPage() {
 
       <div className="flex flex-col gap-6 text-sm leading-relaxed text-foreground">
         <p>
-          Track Record (&quot;we,&quot; &quot;us&quot;) is an async,
-          group music-guessing game. This page explains what information we
+          Track Record (&quot;we,&quot; &quot;us&quot;) is a group
+          music-guessing game. This page explains what information we
           collect when you use it, why, and how to have it deleted.
         </p>
 

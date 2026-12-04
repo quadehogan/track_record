@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
+import { InfoHint } from "@/components/ui/info-hint";
 
 const FORMATS = [
   {
@@ -78,9 +79,14 @@ export default function CreateGamePage() {
       <form onSubmit={handleSubmit} className="w-full max-w-lg">
         <Card>
           <CardHeader>
-            <CardTitle>Create a game</CardTitle>
+            <CardTitle className="flex items-center gap-1.5">
+              Create a game
+              <InfoHint label="Can players join late?">
+                Players can join even after the game starts!
+              </InfoHint>
+            </CardTitle>
             <CardDescription>
-              Players join async via a link or code once you&apos;re done.
+              Players join via link or code once you&apos;re done.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">

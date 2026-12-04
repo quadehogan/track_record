@@ -25,7 +25,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Track Record",
-  description: "An async, group music-guessing game",
+  description: "A group music-guessing game",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
