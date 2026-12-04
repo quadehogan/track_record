@@ -157,21 +157,25 @@
   animation: reveal-pop 0.4s ease-out;
 }
 /* ───────────────────────── Vinyl backdrop ─────────────────────────
- * Paced to the background track (~110 BPM): 1 bar = 4 beats ≈ 2.1818s.
- * One record's full journey = 45 bars; records are staggered 9 bars apart,
- * so a new record lands on the platter every 9 bars.
- *   0–18 bars    drift in from the right
- *   18–18.5      flip onto the platter
- *   18.5–26.5    spin (8 rotations, one per bar)
- *   26.5–27      flip off
- *   27–45        drift out to the left
+ * Records sit in evenly spaced slots (one "pitch" apart, centre to centre):
+ * slot 0 is the platter, slots +1..+3 queue on the right, -1..-3 drift away
+ * on the left (±3 are off-screen). Each cycle is 9 bars of the ~110 BPM
+ * background track (1 bar = 4 beats ≈ 2.1818s):
+ *   bar 0–1   the whole row slides one slot left — the platter record flips
+ *             off as the next one flips on
+ *   bar 1–9   everything holds; the platter record spins 8 times (once per bar)
+ * Seven records cover slots +3..-3, so the row is always evenly filled.
  */
 .vinyl-backdrop {
   --bar: 2.1818s;
-  --journey: calc(var(--bar) * 45);
-  --stagger: calc(var(--bar) * 9);
-  --tt-w: clamp(150px, 30vw, 320px);
+  --cycle: calc(var(--bar) * 9);
+  --journey: calc(var(--cycle) * 7);
+  --tt-w: clamp(120px, 26vw, 400px);
   --rec: calc(var(--tt-w) * 0.69);
+  /* centre-to-centre spacing between slots; once the turntable stops growing
+   * the spacing keeps scaling with the screen, so slots ±3 stay off-screen */
+  --pitch: max(calc(var(--tt-w) * 1.05), 22vw);
+  --hop: calc(var(--tt-w) * -0.35);
   position: fixed;
   inset: 0;
   z-index: -10;
@@ -205,16 +209,16 @@
   position: absolute;
   z-index: 2;
   /* pivot near the top-right corner of the plinth */
-  left: calc(var(--tt-w) * 0.86);
-  top: calc(var(--tt-w) * 0.1);
+  left: calc(var(--tt-w) * 0.93);
+  top: calc(var(--tt-w) * 0.08);
   width: calc(var(--tt-w) * 0.035);
   height: calc(var(--tt-w) * 0.46);
   margin-left: calc(var(--tt-w) * -0.0175);
   border-radius: 999px;
   background: #8a6f58;
   transform-origin: 50% 0;
-  transform: rotate(6deg);
-  animation: vinyl-tonearm var(--stagger) linear infinite;
+  transform: rotate(4deg);
+  animation: vinyl-tonearm var(--cycle) linear infinite;
 }
 
 .vinyl-record {
@@ -222,12 +226,11 @@
   z-index: 1;
   width: var(--rec);
   height: var(--rec);
-  /* centred on the platter (platter sits 7.5% left of the plinth's centre) */
-  left: calc(50% - var(--tt-w) * 0.075 - var(--rec) / 2);
+  left: calc(50% - var(--rec) / 2);
   top: calc(50% - var(--rec) / 2);
   transform-style: preserve-3d;
   animation: vinyl-travel var(--journey) linear infinite;
-  animation-delay: calc(var(--stagger) * var(--i) * -1);
+  animation-delay: calc(var(--cycle) * var(--i) * -1);
   will-change: transform;
 }
 
@@ -235,78 +238,100 @@
   width: 100%;
   height: 100%;
   animation: vinyl-spin var(--journey) linear infinite;
-  animation-delay: calc(var(--stagger) * var(--i) * -1);
+  animation-delay: calc(var(--cycle) * var(--i) * -1);
 }
 
+/* 7 cycles of 14.2857%; each slide lasts 1 bar = 1.5873%. */
 @keyframes vinyl-travel {
   0% {
-    transform: translate(70vw, -3vh) rotateY(0deg);
+    transform: translateX(calc(var(--pitch) * 4));
+    animation-timing-function: ease-in-out;
   }
-  40% {
-    transform: translate(calc(var(--tt-w) * 1), 0) rotateY(0deg);
+  1.5873%,
+  14.2857% {
+    transform: translateX(calc(var(--pitch) * 3));
+    animation-timing-function: ease-in-out;
+  }
+  15.873%,
+  28.5714% {
+    transform: translateX(calc(var(--pitch) * 2));
+    animation-timing-function: ease-in-out;
+  }
+  30.1587%,
+  42.8571% {
+    transform: translateX(var(--pitch)) rotateY(0deg);
     animation-timing-function: ease-out;
   }
-  40.556% {
-    transform: translate(calc(var(--tt-w) * 0.5), calc(var(--tt-w) * -0.35))
-      rotateY(90deg) scale(1.08);
+  /* flip on */
+  43.6508% {
+    transform: translate(calc(var(--pitch) * 0.5), var(--hop)) rotateY(90deg)
+      scale(1.08);
     animation-timing-function: ease-in;
   }
-  41.111%,
-  58.889% {
+  44.4444%,
+  57.1429% {
     transform: translate(0, 0) rotateY(180deg);
     animation-timing-function: ease-out;
   }
-  59.444% {
-    transform: translate(calc(var(--tt-w) * -0.5), calc(var(--tt-w) * -0.35))
-      rotateY(270deg) scale(1.08);
+  /* flip off */
+  57.9365% {
+    transform: translate(calc(var(--pitch) * -0.5), var(--hop)) rotateY(270deg)
+      scale(1.08);
     animation-timing-function: ease-in;
   }
-  60% {
-    transform: translate(calc(var(--tt-w) * -1), 0) rotateY(360deg);
-    animation-timing-function: linear;
+  58.7302%,
+  71.4286% {
+    transform: translateX(calc(var(--pitch) * -1)) rotateY(360deg);
+    animation-timing-function: ease-in-out;
   }
+  73.0159%,
+  85.7143% {
+    transform: translateX(calc(var(--pitch) * -2)) rotateY(360deg);
+    animation-timing-function: ease-in-out;
+  }
+  87.3016%,
   100% {
-    transform: translate(-70vw, -3vh) rotateY(360deg);
+    transform: translateX(calc(var(--pitch) * -3)) rotateY(360deg);
   }
 }
 
+/* Slow drift while queued; 8 full rotations (one per bar) on the platter. */
 @keyframes vinyl-spin {
   0% {
     transform: rotate(0deg);
   }
-  40% {
-    transform: rotate(90deg);
+  42.8571% {
+    transform: rotate(120deg);
   }
-  41.111% {
-    transform: rotate(100deg);
+  44.4444% {
+    transform: rotate(140deg);
   }
-  /* 8 full rotations on the platter, one per bar */
-  58.889% {
-    transform: rotate(2980deg);
+  57.1429% {
+    transform: rotate(3020deg);
   }
-  60% {
-    transform: rotate(2990deg);
+  58.7302% {
+    transform: rotate(3040deg);
   }
   100% {
-    transform: rotate(3080deg);
+    transform: rotate(3160deg);
   }
 }
 
-/* One cycle = 9 bars: arm swings in after the record lands, out before it leaves. */
+/* One cycle = 9 bars: arm lowers after the record lands, lifts before the swap. */
 @keyframes vinyl-tonearm {
   0%,
-  5.6% {
-    transform: rotate(6deg);
+  11.1% {
+    transform: rotate(4deg);
     animation-timing-function: ease-in-out;
   }
-  11.1%,
+  19.4%,
   88.9% {
-    transform: rotate(26deg);
+    transform: rotate(24deg);
     animation-timing-function: ease-in-out;
   }
-  94.4%,
+  97.2%,
   100% {
-    transform: rotate(6deg);
+    transform: rotate(4deg);
   }
 }
 

@@ -4,11 +4,13 @@
  * to the left. Pure CSS (see the "Vinyl backdrop" section of globals.css), so
  * it costs nothing on the main thread and renders on the server.
  *
- * Timing is paced to the background track (~110 BPM, so 1 bar ≈ 2.18s):
- * each record spins for 8 bars, and a new record lands every 9 bars.
+ * Records sit in evenly spaced slots and the whole row steps one slot left
+ * every 9 bars of the ~110 BPM background track; the platter record spins
+ * once per bar in between.
  */
 
-const RECORD_COUNT = 5;
+// One per slot, +3..-3 (see the "Vinyl backdrop" section of globals.css).
+const RECORD_COUNT = 7;
 
 function Record() {
   return (
@@ -38,9 +40,9 @@ function Turntable() {
   return (
     <svg viewBox="0 0 160 130" className="size-full" aria-hidden>
       <rect x="2" y="2" width="156" height="126" rx="12" fill="#2b1b12" />
-      <circle cx="68" cy="65" r="55" fill="#3a2a20" />
-      <circle cx="68" cy="65" r="4" fill="#8a6f58" />
-      <circle cx="140" cy="112" r="5" fill="#3a2a20" />
+      <circle cx="80" cy="65" r="55" fill="#3a2a20" />
+      <circle cx="80" cy="65" r="4" fill="#8a6f58" />
+      <circle cx="146" cy="114" r="5" fill="#3a2a20" />
     </svg>
   );
 }
